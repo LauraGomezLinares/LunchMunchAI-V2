@@ -1,0 +1,13 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+
+GET,GET /api/v1/pantry/expiring-summary,HTTPError('500 Server Error: Internal Server Error for url: GET /api/v1/pantry/expiring-summary'),8,2026-11-06T06:37:10Z,2026-11-06T06:37:11Z
+
+DELETE,DELETE /api/v1/recipes/favorites/{favorite_id},"CatchResponseError('Expected 204, got 500')",2,2026-11-06T06:37:08Z,2026-11-06T06:37:10Z
+
+GET,GET /api/v1/recipes/favorites,HTTPError('500 Server Error: Internal Server Error for url: GET /api/v1/recipes/favorites'),5,2026-11-06T06:37:10Z,2026-11-06T06:37:11Z
+
+POST,POST /api/v1/recipes/favorites,"CatchResponseError('Expected 200 or 201, got 500')",1,2026-11-06T06:37:10Z,2026-11-06T06:37:10Z
+
+POST,POST /generate,HTTPError('500 Server Error: Internal Server Error for url: POST /generate'),2,2026-11-06T06:37:11Z,2026-11-06T06:37:11Z
+
+GET,GET /api/v1/pantry/,HTTPError('500 Server Error: Internal Server Error for url: GET /api/v1/pantry/'),8,2026-11-06T06:37:08Z,2026-11-06T06:37:11Z
