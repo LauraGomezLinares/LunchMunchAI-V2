@@ -7,6 +7,9 @@ import pytest
 
 from app.services import ai_client
 from app.services.ai_client import (
+    APIProvider,
+    MockProvider,
+    RecipeProviderError,
     SpoonacularProvider,
     TheMealDBProvider,
     get_ai_provider,
@@ -46,6 +49,7 @@ class FakeAsyncClient:
 def test_spoonacular_maps_response_and_sends_pantry_and_allergy_filters(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Escenario: spoonacular maps response and sends pantry and allergy filters [HU-09 CA-01]."""
     fake_client = FakeAsyncClient(
         [
             FakeResponse(
@@ -97,6 +101,7 @@ def test_spoonacular_maps_response_and_sends_pantry_and_allergy_filters(
 def test_spoonacular_skips_excluded_recipe_name(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Escenario: spoonacular skips excluded recipe name [CONFIG]."""
     fake_client = FakeAsyncClient(
         [
             FakeResponse(
@@ -128,6 +133,7 @@ def test_spoonacular_skips_excluded_recipe_name(
 def test_themealdb_looks_up_full_meal_and_maps_measures(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Escenario: themealdb looks up full meal and maps measures [HU-09 CA-03]."""
     meal = {
         "strMeal": "Tomato rice",
         "strInstructions": "Cook the rice.\nAdd the tomato.",
@@ -165,6 +171,7 @@ def test_themealdb_looks_up_full_meal_and_maps_measures(
 def test_themealdb_random_provider_skips_excluded_recipe(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Escenario: themealdb random provider skips excluded recipe [HU-09 CA-03]."""
     fake_client = FakeAsyncClient(
         [
             FakeResponse(
@@ -206,6 +213,8 @@ def test_themealdb_random_provider_skips_excluded_recipe(
     ("provider_name", "provider_type"),
     [
         ("local", LocalRecipeProvider),
+        ("mock", MockProvider),
+        ("api", APIProvider),
         ("spoonacular", SpoonacularProvider),
         ("themealdb", TheMealDBProvider),
     ],
@@ -213,12 +222,45 @@ def test_themealdb_random_provider_skips_excluded_recipe(
 def test_provider_selection_from_environment(
     monkeypatch: pytest.MonkeyPatch, provider_name: str, provider_type: type
 ) -> None:
+    """Escenario: provider selection from environment [CONFIG]."""
     monkeypatch.setenv("AI_PROVIDER", provider_name)
 
     assert isinstance(get_ai_provider(), provider_type)
 
 
 def test_local_provider_is_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Escenario: local provider is default [CONFIG]."""
     monkeypatch.delenv("AI_PROVIDER", raising=False)
 
     assert isinstance(get_ai_provider(), LocalRecipeProvider)
+
+
+def test_unknown_ai_provider_is_reported_without_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Un valor AI_PROVIDER desconocido produce un error explícito [CONFIG]."""
+    monkeypatch.setenv("AI_PROVIDER", "unknown-provider")
+
+    with pytest.raises(ValueError, match="AI_PROVIDER no reconocido"):
+        get_ai_provider()
+
+
+def test_api_provider_requires_url_and_key_before_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """La API remota requiere URL y clave antes de usar red [CONFIG]."""
+    monkeypatch.delenv("AI_API_KEY", raising=False)
+    monkeypatch.delenv("AI_API_URL", raising=False)
+
+    with pytest.raises(RuntimeError, match="AI_API_KEY y AI_API_URL"):
+        asyncio.run(APIProvider().generate_recipe("contexto de prueba"))
+
+
+def test_spoonacular_requires_key_before_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spoonacular requiere credencial antes de usar red [CONFIG]."""
+    monkeypatch.delenv("SPOONACULAR_API_KEY", raising=False)
+
+    with pytest.raises(RecipeProviderError, match="SPOONACULAR_API_KEY"):
+        asyncio.run(SpoonacularProvider().generate_recipe("contexto de prueba"))

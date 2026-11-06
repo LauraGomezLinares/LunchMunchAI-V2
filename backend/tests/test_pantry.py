@@ -50,6 +50,7 @@ def client() -> Generator[TestClient, None, None]:
 
 
 def test_create_pantry_item(client: TestClient) -> None:
+    """Escenario: create pantry item [REGRESSION HU-04/06]."""
     response = client.post(
         "/api/v1/pantry/",
         json={
@@ -64,12 +65,14 @@ def test_create_pantry_item(client: TestClient) -> None:
 
 
 def test_list_pantry_empty(client: TestClient) -> None:
+    """Escenario: list pantry empty [REGRESSION HU-04/06]."""
     response = client.get("/api/v1/pantry/")
     assert response.status_code == 200
     assert response.json() == []
 
 
 def test_update_pantry_item(client: TestClient) -> None:
+    """Escenario: update pantry item [REGRESSION HU-04/06]."""
     created = client.post(
         "/api/v1/pantry/",
         json={"ingrediente": "Huevos", "cantidad": 6, "unidad": "unidades"},
@@ -83,6 +86,7 @@ def test_update_pantry_item(client: TestClient) -> None:
 
 
 def test_delete_pantry_item(client: TestClient) -> None:
+    """Escenario: delete pantry item [REGRESSION HU-04/06]."""
     created = client.post(
         "/api/v1/pantry/",
         json={"ingrediente": "Leche", "cantidad": 1, "unidad": "L"},

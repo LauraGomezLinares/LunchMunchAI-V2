@@ -4,6 +4,7 @@ from app.services.ingredient_catalog import classify_ingredient
 
 
 def test_classifies_spanish_and_english_aliases() -> None:
+    """Escenario: classifies spanish and english aliases [HU-10 CA-01]."""
     tomato = classify_ingredient("Tomates frescos")
     rice = classify_ingredient("brown rice")
 
@@ -16,6 +17,7 @@ def test_classifies_spanish_and_english_aliases() -> None:
 
 
 def test_classifies_allergen_labels_from_catalog() -> None:
+    """Escenario: classifies allergen labels from catalog [REGRESSION HU-14]."""
     peanut = classify_ingredient("mantequilla de maní")
     pasta = classify_ingredient("whole wheat pasta")
 
@@ -26,8 +28,10 @@ def test_classifies_allergen_labels_from_catalog() -> None:
 
 
 def test_unknown_ingredient_is_not_guessed() -> None:
+    """Escenario: unknown ingredient is not guessed [HU-10 CA-01]."""
     assert classify_ingredient("fruta inventada") is None
 
 
 def test_classifier_does_not_match_an_allergen_word_inside_another_ingredient() -> None:
+    """Escenario: classifier does not match an allergen word inside another ingredient [REGRESSION HU-14]."""
     assert classify_ingredient("eggplant") is None

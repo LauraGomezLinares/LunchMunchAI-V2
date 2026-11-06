@@ -62,14 +62,17 @@ def client() -> Generator[TestClient, None, None]:
     ],
 )
 def test_clasificar_vencimiento(offset: int, expected: tuple[str, int]) -> None:
+    """Escenario: clasificar vencimiento [HU-05 CA-02]."""
     assert clasificar_vencimiento(date(2026, 1, 10) + timedelta(days=offset), date(2026, 1, 10)) == expected
 
 
 def test_clasificar_fecha_ausente() -> None:
+    """Escenario: clasificar fecha ausente [HU-05 CA-02]."""
     assert clasificar_vencimiento(None, date(2026, 1, 10)) == ("sin_fecha", None)
 
 
 def test_ordenar_por_vencimiento_deja_sin_fecha_al_final() -> None:
+    """Escenario: ordenar por vencimiento deja sin fecha al final [HU-05 CA-01]."""
     user_id = User(firebase_uid="sort-test", email="sort@example.com").id
     items = [
         PantryItem(ingrediente="Sin fecha", cantidad=1, unidad="kg", usuario_id=user_id),
@@ -99,9 +102,55 @@ def test_ordenar_por_vencimiento_deja_sin_fecha_al_final() -> None:
     ] == ["Leche", "Arroz"]
 
 
+def test_warning_threshold_is_read_from_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Escenario: warning threshold is read from configuration [HU-05 CA-02]."""
+    monkeypatch.setattr("app.services.expiry.EXPIRY_WARNING_DAYS", 7)
+
+    assert clasificar_vencimiento(date(2026, 1, 17), date(2026, 1, 10)) == (
+        "por_vencer",
+        7,
+    )
+    assert clasificar_vencimiento(date(2026, 1, 18), date(2026, 1, 10)) == (
+        "vigente",
+        8,
+    )
+
+
+def test_expiring_selection_excludes_overdue_and_sorting_is_stable() -> None:
+    """Escenario: expiring selection excludes overdue and sorting is stable [HU-05 CA-01]."""
+    today = date(2026, 1, 10)
+    items = [
+        PantryItem(
+            ingrediente=name,
+            cantidad=1,
+            unidad="kg",
+            fecha_caducidad=due,
+            usuario_id=User(firebase_uid=name, email=f"{name}@example.com").id,
+        )
+        for name, due in (
+            ("First", today + timedelta(days=1)),
+            ("Expired", today - timedelta(days=1)),
+            ("Second", today + timedelta(days=1)),
+        )
+    ]
+
+    assert [item.ingrediente for item in ordenar_por_vencimiento(items)] == [
+        "Expired",
+        "First",
+        "Second",
+    ]
+    assert [item.ingrediente for item in obtener_por_vencer(items, today)] == [
+        "First",
+        "Second",
+    ]
+
+
 def test_pantry_response_has_expiry_fields_and_put_reorders_next_get(
     client: TestClient,
 ) -> None:
+    """Escenario: pantry response has expiry fields and put reorders next get [HU-05 CA-01, HU-05 CA-03]."""
     today = date.today()
     later = client.post(
         "/api/v1/pantry/",
@@ -138,9 +187,33 @@ def test_pantry_response_has_expiry_fields_and_put_reorders_next_get(
     ]
 
 
+def test_expiring_summary_updates_immediately_after_delete(client: TestClient) -> None:
+    """Eliminar un producto por vencer actualiza el resumen en la siguiente petición [HU-05 CA-03, HU-05 CA-04]."""
+    created = client.post(
+        "/api/v1/pantry/",
+        json={
+            "ingrediente": "Tomate",
+            "cantidad": 1,
+            "unidad": "unidad",
+            "fecha_caducidad": date.today().isoformat(),
+        },
+    )
+    assert created.status_code == 201
+    assert client.get("/api/v1/pantry/expiring-summary").json()["por_vencer"] == 1
+
+    deleted = client.delete(f"/api/v1/pantry/{created.json()['id']}")
+
+    assert deleted.status_code == 204
+    assert client.get("/api/v1/pantry/expiring-summary").json() == {
+        "por_vencer": 0,
+        "vencidos": 0,
+    }
+
+
 def test_expiring_summary_counts_upcoming_and_expired_items(
     client: TestClient,
 ) -> None:
+    """Escenario: expiring summary counts upcoming and expired items [HU-05 CA-04]."""
     today = date.today()
     with Session(test_engine) as session:
         user = session.exec(select(User)).first()
@@ -181,6 +254,7 @@ def test_expiring_summary_counts_upcoming_and_expired_items(
 def test_expiry_summary_and_pantry_are_scoped_to_authenticated_user(
     client: TestClient,
 ) -> None:
+    """Escenario: datos de despensa y resumen aislados por usuario [HU-05 CA-03, HU-05 CA-04]."""
     with Session(test_engine) as session:
         user_a, user_b = session.exec(select(User).order_by(User.email)).all()
         session.add_all(
@@ -226,6 +300,7 @@ def test_expiry_summary_and_pantry_are_scoped_to_authenticated_user(
 def test_expiring_ingredients_are_prioritized_when_compatible(
     client: TestClient,
 ) -> None:
+    """Escenario: expiring ingredients are prioritized when compatible [HU-05 CA-05]."""
     today = date.today()
     client.post(
         "/api/v1/pantry/",
@@ -257,6 +332,7 @@ def test_expiring_ingredients_are_prioritized_when_compatible(
 def test_expiry_priority_never_bypasses_allergen_filter(
     client: TestClient,
 ) -> None:
+    """Escenario: expiry priority never bypasses allergen filter [HU-05 CA-05]."""
     today = date.today()
     with Session(test_engine) as session:
         user = session.exec(select(User)).first()
