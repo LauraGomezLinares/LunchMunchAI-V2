@@ -27,7 +27,7 @@ def _firebase_app() -> firebase_admin.App:
     if not settings.firebase_credentials_path:
         raise RuntimeError("Firebase credentials are not configured")
     try:
-        #credential_data = json.loads(settings.firebase_credentials_path)
+        # credential_data = json.loads(settings.firebase_credentials_path)
         credential = credentials.Certificate(settings.firebase_credentials_path)
     except (json.JSONDecodeError, ValueError, TypeError) as exc:
         logger.error("Invalid Firebase credentials configuration")

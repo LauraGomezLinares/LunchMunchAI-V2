@@ -43,7 +43,9 @@ def _percentile(samples: list[float], percentile: int) -> float:
     return ordered[max(0, math.ceil(percentile * len(ordered) / 100) - 1)]
 
 
-def _measure(operation: Callable[[], object], warmup: int, repetitions: int) -> dict[str, float]:
+def _measure(
+    operation: Callable[[], object], warmup: int, repetitions: int
+) -> dict[str, float]:
     for _ in range(warmup):
         operation()
     samples = []
@@ -150,7 +152,9 @@ def run(evidence_dir: Path, warmup: int, repetitions: int) -> Path:
                 select(PantryItem).where(PantryItem.usuario_id == user_id)
             ).all()
 
-        recipe_ingredients = [f"100 g {INGREDIENTS[index % len(INGREDIENTS)]}" for index in range(30)]
+        recipe_ingredients = [
+            f"100 g {INGREDIENTS[index % len(INGREDIENTS)]}" for index in range(30)
+        ]
         operations: list[tuple[str, Callable[[], object]]] = [
             ("clasificar_ordenar_1000", lambda: ordenar_por_vencimiento(items * 5)),
             (
@@ -169,9 +173,7 @@ def run(evidence_dir: Path, warmup: int, repetitions: int) -> Path:
             ),
             (
                 "POST_generate_local",
-                lambda: _assert_status(
-                    client.post("/api/v1/recipes/generate"), 200
-                ),
+                lambda: _assert_status(client.post("/api/v1/recipes/generate"), 200),
             ),
             (
                 "GET_favorites_200",
@@ -208,7 +210,9 @@ def run(evidence_dir: Path, warmup: int, repetitions: int) -> Path:
     output = evidence_dir / "rendimiento.csv"
     with output.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["id", "warmup", "repeticiones", "media_ms", "p50_ms", "p95_ms", "max_ms"])
+        writer.writerow(
+            ["id", "warmup", "repeticiones", "media_ms", "p50_ms", "p95_ms", "max_ms"]
+        )
         for name, values in results:
             writer.writerow(
                 [

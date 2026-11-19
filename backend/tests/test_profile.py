@@ -70,9 +70,7 @@ def test_put_profile_updates_only_allergies(client: TestClient) -> None:
         "Pescado",
         "Mariscos",
     ]
-    response = client.put(
-        "/api/v1/users/profile", json={"alergias": allergies}
-    )
+    response = client.put("/api/v1/users/profile", json={"alergias": allergies})
 
     assert response.status_code == 200
     assert response.json()["alergias"] == allergies

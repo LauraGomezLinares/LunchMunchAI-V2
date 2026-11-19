@@ -46,7 +46,7 @@ class MockProvider(AIProvider):
 class APIProvider(AIProvider):
     """
     llama a una api de chat compatible con OpenAI usando solo credenciales del entorno.
-    configura `AI_API_URL`, `AI_API_KEY`, y `AI_MODEL`, el modelo debe retornar el contrato json de la receta, el ruter debe 
+    configura `AI_API_URL`, `AI_API_KEY`, y `AI_MODEL`, el modelo debe retornar el contrato json de la receta, el ruter debe
     aplicar validacion local de alergias.
     """
 
@@ -130,7 +130,9 @@ def _allergen_terms(allergies: list[str]) -> list[str]:
             for character in unicodedata.normalize("NFKD", allergy.casefold())
             if not unicodedata.combining(character)
         )
-        normalized = "".join(character for character in normalized if character.isalnum())
+        normalized = "".join(
+            character for character in normalized if character.isalnum()
+        )
         terms.extend(mapped.get(normalized, [allergy]))
     return list(dict.fromkeys(terms))
 
@@ -224,7 +226,8 @@ def _spoonacular_recipe(data: dict[str, Any]) -> RecipeRead:
     if not ingredients:
         ingredients = [
             str(item.get("name", "")).strip()
-            for item in data.get("usedIngredients", []) + data.get("missedIngredients", [])
+            for item in data.get("usedIngredients", [])
+            + data.get("missedIngredients", [])
         ]
     steps = [
         str(step.get("step", "")).strip()
@@ -282,9 +285,7 @@ class TheMealDBProvider(AIProvider):
         api_key = os.getenv("THEMEALDB_API_KEY", "1")
         base_url = f"{self.base_url}/{api_key}"
         pantry = _context_values(prompt, "Ingredientes en despensa")
-        excluded_names = {
-            name.casefold() for name in _excluded_recipe_names(prompt)
-        }
+        excluded_names = {name.casefold() for name in _excluded_recipe_names(prompt)}
         try:
             async with httpx.AsyncClient(timeout=None) as client:
                 if pantry:
@@ -305,7 +306,11 @@ class TheMealDBProvider(AIProvider):
                         )
                         detail_response.raise_for_status()
                         meals = detail_response.json().get("meals") or []
-                        if meals and str(meals[0].get("strMeal", "")).casefold() not in excluded_names:
+                        if (
+                            meals
+                            and str(meals[0].get("strMeal", "")).casefold()
+                            not in excluded_names
+                        ):
                             return _themealdb_recipe(meals[0])
                     raise RecipeProviderError(
                         "TheMealDB no encontró otra receta disponible."
@@ -351,7 +356,8 @@ def _themealdb_recipe(data: dict[str, Any]) -> RecipeRead:
         porciones=2,
         calorias=0,
         ingredientes=ingredients,
-        pasos=steps or ["Consulta la fuente para ver las instrucciones de preparación."],
+        pasos=steps
+        or ["Consulta la fuente para ver las instrucciones de preparación."],
         apto_para_alergias=True,
     )
 

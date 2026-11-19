@@ -14,7 +14,8 @@ La caché local se considera responsabilidad del frontend y no se implementó.
 - `backend/app/services/places_provider.py`: proveedores local y Google.
 - `backend/scripts/seed_geo.py`: semilla idempotente de distritos y comercios demo.
 - `backend/alembic/versions/b41c9e2d7a10_create_district_store_user_location.py`: migración del Sprint 4.
-- `backend/tests/test_geo.py`, `backend/tests/test_stores.py`: pruebas nuevas de ubicación y mapas.
+- `backend/tests/test_geo.py`, `backend/tests/test_stores.py`: pruebas de ubicación y mapas.
+- `backend/tests/test_performance_regression.py`: pruebas diferenciales, de rendimiento, configuración de pool y liberación de sesión.
 
 ## Archivos modificados
 
@@ -27,6 +28,7 @@ La caché local se considera responsabilidad del frontend y no se implementó.
 - `backend/app/services/shopping_list.py`: índices por canónico y nombre normalizado.
 - `backend/tests/performance/locustfile.py`: tarea de comercios cercanos.
 - `backend/.env.example`: variables nuevas de mapas y pool.
+- 26 archivos Python preexistentes del backend fueron formateados con Black para que pase la comprobación integral; no se cambiaron contratos ni lógica.
 
 ## Contratos HTTP
 
@@ -159,15 +161,19 @@ python scripts/seed_geo.py
 python scripts/seed_geo.py
 ```
 
-El seed usa `District.nombre` y la combinación nombre/distrito para evitar duplicados.
+El seed usa `District.nombre` y la combinación nombre/distrito para evitar duplicados. En una base SQLite limpia, la primera ejecución produjo 20 distritos y 32 comercios; la segunda produjo igualmente 20 distritos y 32 comercios.
+
+La migración `b41c9e2d7a10` crea `ix_pantryitem_usuario_id_fecha_caducidad` sobre `(usuario_id, fecha_caducidad)`. La comprobación de downgrade confirmó que el índice se elimina, y una actualización posterior lo recrea.
 
 ## Validación
 
-- `pytest -q`: 113 pruebas verdes.
-- `ruff check app tests scripts`: sin errores después de corregir imports nuevos.
-- `black --check` sobre los archivos modificados: 20 archivos conformes.
-- Migración SQLite: upgrade, downgrade y upgrade completados sobre una base temporal.
-- Seed: previsto para ejecución idempotente.
+- `pytest -q`: 141 pruebas verdes.
+- `ruff check app tests scripts`: aprobado.
+- `black --check .`: aprobado en todo `backend/`.
+- Migración SQLite limpia: upgrade → downgrade → upgrade completados; índice compuesto verificado antes y después del downgrade.
+- Seed idempotente: 20 distritos y 32 comercios después de cada una de las dos ejecuciones.
+- La prueba de rendimiento verificó el p95 de 30 ingredientes contra 200 filas bajo el umbral de 1.000 ms.
+- Las pruebas añadidas cubren la equivalencia del cálculo de faltantes (incluidas unidades incompatibles), variables del pool, cierre de sesión previo al proveedor, aislamiento y no persistencia de coordenadas GPS, autenticación, radio/coordenadas, límite de resultados, ruta 404 y errores de cuota.
 
 ## Decisiones y supuestos
 

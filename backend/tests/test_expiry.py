@@ -63,7 +63,12 @@ def client() -> Generator[TestClient, None, None]:
 )
 def test_clasificar_vencimiento(offset: int, expected: tuple[str, int]) -> None:
     """Escenario: clasificar vencimiento [HU-05 CA-02]."""
-    assert clasificar_vencimiento(date(2026, 1, 10) + timedelta(days=offset), date(2026, 1, 10)) == expected
+    assert (
+        clasificar_vencimiento(
+            date(2026, 1, 10) + timedelta(days=offset), date(2026, 1, 10)
+        )
+        == expected
+    )
 
 
 def test_clasificar_fecha_ausente() -> None:
@@ -75,7 +80,9 @@ def test_ordenar_por_vencimiento_deja_sin_fecha_al_final() -> None:
     """Escenario: ordenar por vencimiento deja sin fecha al final [HU-05 CA-01]."""
     user_id = User(firebase_uid="sort-test", email="sort@example.com").id
     items = [
-        PantryItem(ingrediente="Sin fecha", cantidad=1, unidad="kg", usuario_id=user_id),
+        PantryItem(
+            ingrediente="Sin fecha", cantidad=1, unidad="kg", usuario_id=user_id
+        ),
         PantryItem(
             ingrediente="Leche",
             cantidad=1,
@@ -286,9 +293,9 @@ def test_expiry_summary_and_pantry_are_scoped_to_authenticated_user(
 
     app.dependency_overrides[get_current_user] = override_other_user
     try:
-        assert [item["ingrediente"] for item in client.get("/api/v1/pantry/").json()] == [
-            "De B"
-        ]
+        assert [
+            item["ingrediente"] for item in client.get("/api/v1/pantry/").json()
+        ] == ["De B"]
         assert client.get("/api/v1/pantry/expiring-summary").json() == {
             "por_vencer": 1,
             "vencidos": 0,

@@ -1,16 +1,18 @@
 """pantry item model - ingredientes de la despensa del usuario"""
 
 from datetime import date, datetime
-from typing import Optional 
-from uuid import UUID, uuid4 
+from typing import Optional
+from uuid import UUID, uuid4
 
 from sqlmodel import Field, SQLModel
 
+
 class PantryItem(SQLModel, table=True):
     """ingrediente en la despensa digital el usuario"""
-    __tablename__= "pantryitem"
 
-    id: UUID = Field(default_factory= uuid4, primary_key=True)
+    __tablename__ = "pantryitem"
+
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
     ingrediente: str = Field(max_length=120)
     cantidad: float = Field(gt=0)
     unidad: str = Field(max_length=20)

@@ -31,7 +31,9 @@ class ProfileUpdate(BaseModel):
         invalid = [allergy for allergy in value if allergy not in ALLOWED_ALLERGIES]
         if invalid:
             allowed = ", ".join(ALLOWED_ALLERGIES)
-            raise ValueError(f"Alergias no reconocidas: {invalid}. Permitidas: {allowed}")
+            raise ValueError(
+                f"Alergias no reconocidas: {invalid}. Permitidas: {allowed}"
+            )
         return value
 
 
@@ -45,8 +47,3 @@ class ProfileRead(BaseModel):
     email: str
     alergias: list[str]
     objetivos_nutricionales: str | None
-    
-    
-    
-    
-    

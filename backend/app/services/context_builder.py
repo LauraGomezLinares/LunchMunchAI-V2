@@ -35,9 +35,7 @@ def build_recipe_context(session: Session, user_id: UUID) -> str:
         f"Alergias prohibidas: [{', '.join(str(value) for value in allergies)}]. "
         "Debes crear una receta que use la despensa y JAMÁS incluya las alergias."
     )
-    expiring_names = [
-        item.ingrediente for item in obtener_por_vencer(pantry_items)
-    ]
+    expiring_names = [item.ingrediente for item in obtener_por_vencer(pantry_items)]
     if expiring_names:
         context += (
             f"\nIngredientes próximos a vencer (priorízalos): "

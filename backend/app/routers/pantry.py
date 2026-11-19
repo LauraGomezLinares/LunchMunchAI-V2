@@ -38,7 +38,7 @@ def _read_item(item: PantryItem) -> PantryItemRead:
     summary="Listar la despensa ordenada por vencimiento",
 )
 def list_pantry(
-    db:Session = Depends(get_session),
+    db: Session = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> list[PantryItemRead]:
     query = select(PantryItem).where(PantryItem.usuario_id == current_user.id)
@@ -59,9 +59,7 @@ def expiring_summary(
     items = db.exec(
         select(PantryItem).where(PantryItem.usuario_id == current_user.id)
     ).all()
-    estados = [
-        clasificar_vencimiento(item.fecha_caducidad)[0] for item in items
-    ]
+    estados = [clasificar_vencimiento(item.fecha_caducidad)[0] for item in items]
     return {
         "por_vencer": estados.count("por_vencer"),
         "vencidos": estados.count("vencido"),
