@@ -87,12 +87,24 @@ def calcular_faltantes(
     ingredientes_receta: Sequence[str], items_despensa: Sequence[PantryItem]
 ) -> list[IngredienteFaltante]:
     """Compara ingredientes y descuenta cantidades de unidades compatibles."""
+    by_canonical: dict[str, list[PantryItem]] = {}
+    by_normalized: dict[str, list[PantryItem]] = {}
+    for item in items_despensa:
+        item_info = classify_ingredient(item.ingrediente)
+        if item_info:
+            by_canonical.setdefault(item_info.canonical, []).append(item)
+        by_normalized.setdefault(normalize_ingredient(item.ingrediente), []).append(
+            item
+        )
+
     faltantes: list[IngredienteFaltante] = []
     for recipe_text in ingredientes_receta:
         nombre, cantidad, unidad = _parse_ingredient(recipe_text)
-        matching_items = [
-            item for item in items_despensa if _same_ingredient(nombre, item.ingrediente)
-        ]
+        recipe_info = classify_ingredient(nombre)
+        if recipe_info:
+            matching_items = by_canonical.get(recipe_info.canonical, [])
+        else:
+            matching_items = by_normalized.get(normalize_ingredient(nombre), [])
         if not matching_items:
             faltantes.append(
                 IngredienteFaltante(

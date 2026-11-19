@@ -6,10 +6,24 @@ from sqlmodel import Session, SQLModel, create_engine
 
 from app.core.config import settings
 
-connect_args = (
-    {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
+is_sqlite = settings.database_url.startswith("sqlite")
+is_memory_sqlite = is_sqlite and (
+    ":memory:" in settings.database_url or settings.database_url.endswith("mode=memory")
 )
-engine = create_engine(settings.database_url, echo=False, connect_args=connect_args)
+connect_args = {"check_same_thread": False} if is_sqlite else {}
+engine_kwargs: dict[str, object] = {
+    "echo": False,
+    "connect_args": connect_args,
+}
+if not is_memory_sqlite:
+    engine_kwargs.update(
+        {
+            "pool_size": settings.db_pool_size,
+            "max_overflow": settings.db_max_overflow,
+            "pool_timeout": settings.db_pool_timeout,
+        }
+    )
+engine = create_engine(settings.database_url, **engine_kwargs)
 
 
 def init_db() -> None:
