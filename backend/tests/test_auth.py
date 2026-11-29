@@ -38,6 +38,7 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]
 
 
 def test_register_success(client: TestClient) -> None:
+    """Escenario: register success [REGRESSION]."""
     response = client.post("/api/v1/auth/register", json={"id_token": "valid"})
     assert response.status_code == 201
     assert response.json()["user"]["email"] == "user@example.com"
@@ -46,6 +47,7 @@ def test_register_success(client: TestClient) -> None:
 def test_invalid_email_claim(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Escenario: invalid email claim [REGRESSION]."""
     monkeypatch.setattr(
         auth_service,
         "verify_firebase_token",
@@ -56,6 +58,7 @@ def test_invalid_email_claim(
 
 
 def test_duplicate_email(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Escenario: duplicate email [REGRESSION]."""
     client.post("/api/v1/auth/register", json={"id_token": "first"})
     monkeypatch.setattr(
         auth_service,
@@ -69,6 +72,7 @@ def test_duplicate_email(client: TestClient, monkeypatch: pytest.MonkeyPatch) ->
 def test_invalid_credentials(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Escenario: invalid credentials [REGRESSION]."""
     def reject(_: str) -> dict[str, str]:
         raise HTTPException(
             status_code=401, detail="El token de Firebase no es válido o ha expirado."
@@ -80,6 +84,7 @@ def test_invalid_credentials(
 
 
 def test_password_is_not_stored(client: TestClient) -> None:
+    """Escenario: password is not stored [REGRESSION]."""
     response = client.post("/api/v1/auth/register", json={"id_token": "valid"})
     assert response.status_code == 201
     with Session(test_engine) as session:
@@ -87,11 +92,13 @@ def test_password_is_not_stored(client: TestClient) -> None:
 
 
 def test_me_without_token(client: TestClient) -> None:
+    """Escenario: me without token [REGRESSION]."""
     response = client.get("/api/v1/auth/me")
     assert response.status_code == 401
 
 
 def test_me_with_token(client: TestClient) -> None:
+    """Escenario: me with token [REGRESSION]."""
     login = client.post("/api/v1/auth/firebase-login", json={"id_token": "valid"})
     response = client.get(
         "/api/v1/auth/me",
@@ -102,6 +109,7 @@ def test_me_with_token(client: TestClient) -> None:
 
 
 def test_me_with_invalid_token(client: TestClient) -> None:
+    """Escenario: me with invalid token [REGRESSION]."""
     response = client.get(
         "/api/v1/auth/me", headers={"Authorization": "Bearer invalid-token"}
     )

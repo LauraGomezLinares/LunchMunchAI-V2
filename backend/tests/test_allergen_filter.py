@@ -25,6 +25,7 @@ from app.services.allergen_filter import (
 def test_detects_exact_partial_and_normalized_matches(
     ingredients: list[str], allergies: list[str]
 ) -> None:
+    """Escenario: detects exact partial and normalized matches [REGRESSION HU-14]."""
     with pytest.raises(AllergenDetectedException):
         validate_recipe_ingredients(ingredients, allergies)
 
@@ -41,10 +42,12 @@ def test_detects_exact_partial_and_normalized_matches(
 def test_allows_ingredients_without_nonempty_matches(
     ingredients: list[str], allergies: list[str]
 ) -> None:
+    """Escenario: allows ingredients without nonempty matches [REGRESSION HU-14]."""
     validate_recipe_ingredients(ingredients, allergies)
 
 
 def test_exception_identifies_matching_allergen_and_ingredient() -> None:
+    """Escenario: exception identifies matching allergen and ingredient [REGRESSION HU-14]."""
     with pytest.raises(AllergenDetectedException) as error:
         validate_recipe_ingredients(["Mantequilla de maní"], ["Maní"])
 

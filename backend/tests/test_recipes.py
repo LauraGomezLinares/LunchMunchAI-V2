@@ -55,6 +55,7 @@ def client() -> Generator[TestClient, None, None]:
 
 
 def test_generate_recipe_uses_local_provider_by_default(client: TestClient) -> None:
+    """Escenario: generate recipe uses local provider by default [HU-09 CA-01]."""
     response = client.post("/api/v1/recipes/generate")
 
     assert response.status_code == 200
@@ -87,6 +88,7 @@ def test_generate_recipe_uses_local_provider_by_default(client: TestClient) -> N
 
 @pytest.mark.parametrize("field", ["calorias_kcal", "proteinas_g", "carbohidratos_g", "grasas_g"])
 def test_nutrition_rejects_negative_values(field: str) -> None:
+    """Escenario: nutrition rejects negative values [HU-09 CA-01]."""
     with pytest.raises(ValueError):
         Nutricion(**{field: -1})
 
@@ -95,6 +97,7 @@ def test_nutrition_rejects_negative_values(field: str) -> None:
 def test_local_recipe_nutrition_matches_legacy_calories_and_macros(
     local_recipe,
 ) -> None:
+    """Escenario: local recipe nutrition matches legacy calories and macros [HU-09 CA-04]."""
     recipe = local_recipe.recipe
     nutrition = recipe.nutricion
     assert nutrition is not None
@@ -108,6 +111,7 @@ def test_local_recipe_nutrition_matches_legacy_calories_and_macros(
 
 
 def test_local_provider_retrieves_recipe_matching_pantry(client: TestClient) -> None:
+    """Escenario: local provider retrieves recipe matching pantry [REGRESSION HU-07]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
         session.add(
@@ -130,6 +134,7 @@ def test_local_provider_retrieves_recipe_matching_pantry(client: TestClient) -> 
 def test_local_provider_rejects_unclassified_pantry_items(
     client: TestClient,
 ) -> None:
+    """Escenario: local provider rejects unclassified pantry items [REGRESSION HU-07]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
         session.add(
@@ -150,6 +155,7 @@ def test_local_provider_rejects_unclassified_pantry_items(
 def test_unknown_pantry_name_does_not_match_a_partial_recipe_word(
     client: TestClient,
 ) -> None:
+    """Escenario: unknown pantry name does not match a partial recipe word [REGRESSION HU-07]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
         session.add(
@@ -170,6 +176,7 @@ def test_unknown_pantry_name_does_not_match_a_partial_recipe_word(
 def test_local_provider_uses_taxonomy_allergen_classification(
     client: TestClient,
 ) -> None:
+    """Escenario: local provider uses taxonomy allergen classification [HU-05 CA-05, REGRESSION HU-14]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
         user.alergias = ["Gluten"]
@@ -190,6 +197,7 @@ def test_local_provider_uses_taxonomy_allergen_classification(
 
 
 def test_excluded_local_recipe_returns_an_alternative(client: TestClient) -> None:
+    """Escenario: excluded local recipe returns an alternative [REGRESSION HU-07]."""
     response = client.post(
         "/api/v1/recipes/generate",
         json={"excluir_receta": "Bowl de arroz y verduras"},
@@ -202,6 +210,7 @@ def test_excluded_local_recipe_returns_an_alternative(client: TestClient) -> Non
 def test_generate_recipe_timeout_returns_504(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Escenario: generate recipe timeout returns 504 [RNF02]."""
     class SlowProvider:
         async def generate_recipe(self, prompt: str) -> RecipeRead:
             del prompt
@@ -222,6 +231,7 @@ def test_generate_recipe_timeout_returns_504(
 def test_unsafe_recipe_retries_then_returns_safe_recipe(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Escenario: unsafe recipe retries then returns safe recipe [REGRESSION HU-07]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
         session.add(
@@ -269,6 +279,7 @@ def test_unsafe_recipe_retries_then_returns_safe_recipe(
 def test_three_unsafe_recipes_return_422(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Escenario: three unsafe recipes return 422 [REGRESSION HU-07]."""
     class UnsafeProvider:
         def __init__(self) -> None:
             self.calls = 0
@@ -297,6 +308,7 @@ def test_three_unsafe_recipes_return_422(
 
 
 def test_context_builder_uses_exact_empty_pantry_fallback(client: TestClient) -> None:
+    """Escenario: context builder uses exact empty pantry fallback [HU-05 CA-05, REGRESSION HU-14]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
         prompt = context_builder.build_recipe_context(session, user.id)
@@ -305,6 +317,7 @@ def test_context_builder_uses_exact_empty_pantry_fallback(client: TestClient) ->
 
 
 def test_context_builder_includes_pantry_and_allergies(client: TestClient) -> None:
+    """Escenario: context builder includes pantry and allergies [HU-05 CA-05, REGRESSION HU-14]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
         session.add(

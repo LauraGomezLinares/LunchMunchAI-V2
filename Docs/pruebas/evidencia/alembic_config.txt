@@ -1,0 +1,31 @@
+('upgrade', 'head'): exit=0
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_create_user, Create the local Firebase user profile table.
+INFO  [alembic.runtime.migration] Running upgrade 0001_create_user -> 7d311ae8966a, create pantryitem table.
+INFO  [alembic.runtime.migration] Running upgrade 7d311ae8966a -> 217000085741, crear tabla favoriterecipe.
+fresh upgrade: favorite table, user FK, user index, unique user/name checked
+same user/name: unique constraint rejected duplicate
+different users/same name: accepted; JSON persisted
+('downgrade', '-1'): exit=0
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 217000085741 -> 7d311ae8966a, crear tabla favoriterecipe.
+('upgrade', 'head'): exit=0
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 7d311ae8966a -> 217000085741, crear tabla favoriterecipe.
+downgrade -1 removes favorite table; upgrade head succeeds again
+('upgrade', '7d311ae8966a'): exit=0
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_create_user, Create the local Firebase user profile table.
+INFO  [alembic.runtime.migration] Running upgrade 0001_create_user -> 7d311ae8966a, create pantryitem table.
+('upgrade', 'head'): exit=0
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 7d311ae8966a -> 217000085741, crear tabla favoriterecipe.
+upgrade from previous revision preserves user and pantry data
+/docs: 200
+/openapi.json: 200
+OpenAPI contains expiry summary and favorite collection/item routes
