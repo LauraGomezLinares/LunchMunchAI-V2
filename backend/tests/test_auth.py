@@ -73,6 +73,7 @@ def test_invalid_credentials(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Escenario: invalid credentials [REGRESSION]."""
+
     def reject(_: str) -> dict[str, str]:
         raise HTTPException(
             status_code=401, detail="El token de Firebase no es válido o ha expirado."

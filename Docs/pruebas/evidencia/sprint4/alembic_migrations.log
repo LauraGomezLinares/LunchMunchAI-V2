@@ -1,0 +1,18 @@
+> alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_create_user, Create the local Firebase user profile table.
+INFO  [alembic.runtime.migration] Running upgrade 0001_create_user -> 7d311ae8966a, create pantryitem table.
+INFO  [alembic.runtime.migration] Running upgrade 7d311ae8966a -> 217000085741, crear tabla favoriterecipe.
+INFO  [alembic.runtime.migration] Running upgrade 217000085741 -> b41c9e2d7a10, crear ubicacion manual y comercios geograficos
+EXIT_CODE=0
+> alembic downgrade -1
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade b41c9e2d7a10 -> 217000085741, crear ubicacion manual y comercios geograficos
+EXIT_CODE=0
+> alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 217000085741 -> b41c9e2d7a10, crear ubicacion manual y comercios geograficos
+EXIT_CODE=0

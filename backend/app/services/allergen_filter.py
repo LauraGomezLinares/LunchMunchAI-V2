@@ -4,8 +4,31 @@ import unicodedata
 from collections.abc import Iterable
 
 ALLERGEN_ALIASES = {
-    "gluten": ("wheat", "trigo", "barley", "cebada", "rye", "centeno", "semolina", "durum", "malt"),
-    "lacteos": ("dairy", "milk", "leche", "cheese", "queso", "butter", "mantequilla", "yogurt", "yogur", "cream", "crema", "whey"),
+    "gluten": (
+        "wheat",
+        "trigo",
+        "barley",
+        "cebada",
+        "rye",
+        "centeno",
+        "semolina",
+        "durum",
+        "malt",
+    ),
+    "lacteos": (
+        "dairy",
+        "milk",
+        "leche",
+        "cheese",
+        "queso",
+        "butter",
+        "mantequilla",
+        "yogurt",
+        "yogur",
+        "cream",
+        "crema",
+        "whey",
+    ),
     "huevos": ("egg", "eggs", "huevo", "albumin", "mayonnaise"),
     "mani": ("peanut", "groundnut", "cacahuate"),
     "frutossecos": (
@@ -57,9 +80,7 @@ class AllergenDetectedException(Exception):
 def _normalize(value: str) -> str:
     decomposed = unicodedata.normalize("NFKD", value.casefold())
     without_diacritics = "".join(
-        character
-        for character in decomposed
-        if not unicodedata.combining(character)
+        character for character in decomposed if not unicodedata.combining(character)
     )
     return "".join(character for character in without_diacritics if character.isalnum())
 
@@ -72,7 +93,7 @@ def validate_recipe_ingredients(
     el texto se divide en mayus y minus, se eliminan diacriticos y caracteres no alfanumericos, luego se compara
     con la coincidencia de subcadenas, la tabla de alias mejora la coincidencia entre nombres en ingles y español
     mas es finita y no puede detectar ingredientes ocultos y compuestos especificos de la marca, trazas o contaminacion
-    cruzada. 
+    cruzada.
     """
     normalized_allergies: list[tuple[str, str]] = []
     for allergy in allergies:

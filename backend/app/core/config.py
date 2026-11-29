@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     database_url: str = Field(
         default="sqlite:///./meal_muse.db", validation_alias="DATABASE_URL"
     )
+    db_pool_size: int = Field(default=20, validation_alias="DB_POOL_SIZE", gt=0)
+    db_max_overflow: int = Field(default=30, validation_alias="DB_MAX_OVERFLOW", ge=0)
+    db_pool_timeout: int = Field(default=30, validation_alias="DB_POOL_TIMEOUT", gt=0)
     cors_origins: Annotated[list[str], BeforeValidator(_parse_origins)] = Field(
         default_factory=lambda: ["http://localhost:8081"],
         validation_alias="CORS_ORIGINS",

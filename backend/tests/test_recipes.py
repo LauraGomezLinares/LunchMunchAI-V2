@@ -86,7 +86,9 @@ def test_generate_recipe_uses_local_provider_by_default(client: TestClient) -> N
     )
 
 
-@pytest.mark.parametrize("field", ["calorias_kcal", "proteinas_g", "carbohidratos_g", "grasas_g"])
+@pytest.mark.parametrize(
+    "field", ["calorias_kcal", "proteinas_g", "carbohidratos_g", "grasas_g"]
+)
 def test_nutrition_rejects_negative_values(field: str) -> None:
     """Escenario: nutrition rejects negative values [HU-09 CA-01]."""
     with pytest.raises(ValueError):
@@ -211,6 +213,7 @@ def test_generate_recipe_timeout_returns_504(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Escenario: generate recipe timeout returns 504 [RNF02]."""
+
     class SlowProvider:
         async def generate_recipe(self, prompt: str) -> RecipeRead:
             del prompt
@@ -280,6 +283,7 @@ def test_three_unsafe_recipes_return_422(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Escenario: three unsafe recipes return 422 [REGRESSION HU-07]."""
+
     class UnsafeProvider:
         def __init__(self) -> None:
             self.calls = 0

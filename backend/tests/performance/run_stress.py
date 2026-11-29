@@ -57,9 +57,7 @@ def _seed_database(database_url: str, jwt_secret: str, count: int) -> list[str]:
     from app.models.pantry import PantryItem
     from app.models.user import User
 
-    engine = create_engine(
-        database_url, connect_args={"check_same_thread": False}
-    )
+    engine = create_engine(database_url, connect_args={"check_same_thread": False})
     SQLModel.metadata.create_all(engine)
     tokens: list[str] = []
     today = date.today()
@@ -82,7 +80,11 @@ def _seed_database(database_url: str, jwt_secret: str, count: int) -> list[str]:
                 )
             tokens.append(
                 jwt.encode(
-                    {"sub": uid, "iat": int(time.time()), "exp": int(time.time()) + 3600},
+                    {
+                        "sub": uid,
+                        "iat": int(time.time()),
+                        "exp": int(time.time()) + 3600,
+                    },
                     jwt_secret,
                     algorithm="HS256",
                 )
@@ -237,12 +239,12 @@ def run(args: argparse.Namespace) -> None:
                             stderr=subprocess.STDOUT,
                         )
                     stage_results.append((users, result.returncode))
-                    commands.write(f"exit code for {users} users: {result.returncode}\n")
+                    commands.write(
+                        f"exit code for {users} users: {result.returncode}\n"
+                    )
                     commands.flush()
             failed_stages = [
-                f"{users} users (exit {code})"
-                for users, code in stage_results
-                if code
+                f"{users} users (exit {code})" for users, code in stage_results if code
             ]
             if failed_stages:
                 raise RuntimeError(
@@ -251,9 +253,9 @@ def run(args: argparse.Namespace) -> None:
             server_log.flush()
             error_lines = [
                 line
-                for line in (evidence / "uvicorn.log").read_text(
-                    encoding="utf-8"
-                ).splitlines()
+                for line in (evidence / "uvicorn.log")
+                .read_text(encoding="utf-8")
+                .splitlines()
                 if line.startswith("ERROR:")
             ]
             if error_lines:
