@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserBase(BaseModel):
-    """campos compartidor por schemas del perfil de usuario """
+    """campos compartidor por schemas del perfil de usuario"""
 
     nombre: str = Field(default="", max_length=120)
     email: EmailStr

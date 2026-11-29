@@ -1,0 +1,92 @@
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients0-allergies0]
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients1-allergies1]
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients2-allergies2]
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients3-allergies3]
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients4-allergies4]
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients5-allergies5]
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients6-allergies6]
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients7-allergies7]
+tests/test_allergen_filter.py::test_detects_exact_partial_and_normalized_matches[ingredients8-allergies8]
+tests/test_allergen_filter.py::test_allows_ingredients_without_nonempty_matches[ingredients0-allergies0]
+tests/test_allergen_filter.py::test_allows_ingredients_without_nonempty_matches[ingredients1-allergies1]
+tests/test_allergen_filter.py::test_allows_ingredients_without_nonempty_matches[ingredients2-allergies2]
+tests/test_allergen_filter.py::test_allows_ingredients_without_nonempty_matches[ingredients3-allergies3]
+tests/test_allergen_filter.py::test_exception_identifies_matching_allergen_and_ingredient
+tests/test_expiry.py::test_clasificar_vencimiento[0-expected0]
+tests/test_expiry.py::test_clasificar_vencimiento[1-expected1]
+tests/test_expiry.py::test_clasificar_vencimiento[-1-expected2]
+tests/test_expiry.py::test_clasificar_vencimiento[3-expected3]
+tests/test_expiry.py::test_clasificar_vencimiento[4-expected4]
+tests/test_expiry.py::test_clasificar_fecha_ausente
+tests/test_expiry.py::test_ordenar_por_vencimiento_deja_sin_fecha_al_final
+tests/test_expiry.py::test_warning_threshold_is_read_from_configuration
+tests/test_expiry.py::test_expiring_selection_excludes_overdue_and_sorting_is_stable
+tests/test_favorites.py::test_favorite_name_rejects_empty_and_whitespace_values
+tests/test_ingredient_catalog.py::test_classifies_spanish_and_english_aliases
+tests/test_ingredient_catalog.py::test_classifies_allergen_labels_from_catalog
+tests/test_ingredient_catalog.py::test_unknown_ingredient_is_not_guessed
+tests/test_ingredient_catalog.py::test_classifier_does_not_match_an_allergen_word_inside_another_ingredient
+tests/test_performance_regression.py::test_missing_ingredients_matches_previous_implementation[recipe0-pantry0]
+tests/test_performance_regression.py::test_missing_ingredients_matches_previous_implementation[recipe1-pantry1]
+tests/test_performance_regression.py::test_missing_ingredients_matches_previous_implementation[recipe2-pantry2]
+tests/test_performance_regression.py::test_missing_ingredients_matches_previous_implementation[recipe3-pantry3]
+tests/test_performance_regression.py::test_missing_ingredients_matches_previous_implementation[recipe4-pantry4]
+tests/test_performance_regression.py::test_missing_ingredients_matches_previous_implementation[recipe5-pantry5]
+tests/test_performance_regression.py::test_missing_ingredients_matches_previous_implementation[recipe6-pantry6]
+tests/test_performance_regression.py::test_missing_ingredients_matches_previous_implementation[recipe7-pantry7]
+tests/test_performance_regression.py::test_30_ingredients_against_200_pantry_rows_p95_under_one_second
+tests/test_performance_regression.py::test_db_pool_settings_read_environment_variables
+tests/test_recipe_providers.py::test_spoonacular_maps_response_and_sends_pantry_and_allergy_filters
+tests/test_recipe_providers.py::test_spoonacular_skips_excluded_recipe_name
+tests/test_recipe_providers.py::test_themealdb_looks_up_full_meal_and_maps_measures
+tests/test_recipe_providers.py::test_themealdb_random_provider_skips_excluded_recipe
+tests/test_recipe_providers.py::test_provider_selection_from_environment[local-LocalRecipeProvider]
+tests/test_recipe_providers.py::test_provider_selection_from_environment[mock-MockProvider]
+tests/test_recipe_providers.py::test_provider_selection_from_environment[api-APIProvider]
+tests/test_recipe_providers.py::test_provider_selection_from_environment[spoonacular-SpoonacularProvider]
+tests/test_recipe_providers.py::test_provider_selection_from_environment[themealdb-TheMealDBProvider]
+tests/test_recipe_providers.py::test_local_provider_is_default
+tests/test_recipe_providers.py::test_unknown_ai_provider_is_reported_without_network
+tests/test_recipe_providers.py::test_api_provider_requires_url_and_key_before_network
+tests/test_recipe_providers.py::test_spoonacular_requires_key_before_network
+tests/test_recipes.py::test_nutrition_rejects_negative_values[calorias_kcal]
+tests/test_recipes.py::test_nutrition_rejects_negative_values[proteinas_g]
+tests/test_recipes.py::test_nutrition_rejects_negative_values[carbohidratos_g]
+tests/test_recipes.py::test_nutrition_rejects_negative_values[grasas_g]
+tests/test_recipes.py::test_local_recipe_nutrition_matches_legacy_calories_and_macros[local_recipe0]
+tests/test_recipes.py::test_local_recipe_nutrition_matches_legacy_calories_and_macros[local_recipe1]
+tests/test_recipes.py::test_local_recipe_nutrition_matches_legacy_calories_and_macros[local_recipe2]
+tests/test_recipes.py::test_local_recipe_nutrition_matches_legacy_calories_and_macros[local_recipe3]
+tests/test_recipes.py::test_local_recipe_nutrition_matches_legacy_calories_and_macros[local_recipe4]
+tests/test_recipes.py::test_local_recipe_nutrition_matches_legacy_calories_and_macros[local_recipe5]
+tests/test_recipes.py::test_local_recipe_nutrition_matches_legacy_calories_and_macros[local_recipe6]
+tests/test_shopping_list.py::test_empty_pantry_marks_every_recipe_ingredient_as_missing
+tests/test_shopping_list.py::test_complete_pantry_has_no_missing_ingredients
+tests/test_shopping_list.py::test_partial_pantry_returns_missing_chicken_and_garlic_quantities
+tests/test_shopping_list.py::test_partial_quantity_returns_only_the_difference
+tests/test_shopping_list.py::test_parser_accepts_amount_without_unit_and_name_without_amount
+tests/test_shopping_list.py::test_volume_units_convert_and_multiple_pantry_rows_are_summed
+tests/test_shopping_list.py::test_synonyms_tildes_and_case_are_normalized
+tests/test_shopping_list.py::test_mass_units_convert_between_grams_and_kilograms[1-kg-200-g]
+tests/test_shopping_list.py::test_mass_units_convert_between_grams_and_kilograms[500-g-0.2-kg]
+tests/test_shopping_list.py::test_incomparable_units_include_verification_note
+tests/test_shopping_list.py::test_large_shopping_calculation_stays_below_regression_limit
+tests/test_stores.py::test_haversine_known_distance
+tests/test_stores.py::test_minutes_a_pie
+tests/test_stores.py::test_google_requires_key_before_network
+tests/test_stores.py::test_google_maps_quota_responses_are_mapped[429-body0]
+tests/test_stores.py::test_google_maps_quota_responses_are_mapped[200-body1]
+tests/test_stores.py::test_google_maps_quota_responses_are_mapped[200-body2]
+tests/test_stores.py::test_decode_polyline
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:40
+  D:\DesarrolloMovil\LunchMunchAI-V2\backend\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+.venv\Lib\site-packages\pydantic\fields.py:568: 10 warnings
+  D:\DesarrolloMovil\LunchMunchAI-V2\backend\.venv\Lib\site-packages\pydantic\fields.py:568: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return self.default_factory()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+80/141 tests collected (61 deselected) in 2.45s

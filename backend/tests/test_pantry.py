@@ -28,9 +28,7 @@ def client() -> Generator[TestClient, None, None]:
 
     def override_user() -> User:
         with Session(test_engine) as session:
-            user = session.exec(
-                __import__("sqlmodel").select(User)
-            ).first()
+            user = session.exec(__import__("sqlmodel").select(User)).first()
             if not user:
                 user = User(
                     firebase_uid="test-uid",

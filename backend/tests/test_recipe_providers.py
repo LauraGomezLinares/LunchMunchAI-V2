@@ -39,9 +39,7 @@ class FakeAsyncClient:
     async def __aexit__(self, *_: Any) -> None:
         return None
 
-    async def get(
-        self, url: str, params: dict[str, Any] | None = None
-    ) -> FakeResponse:
+    async def get(self, url: str, params: dict[str, Any] | None = None) -> FakeResponse:
         self.calls.append((url, params or {}))
         return self.responses.pop(0)
 
@@ -111,9 +109,7 @@ def test_spoonacular_skips_excluded_recipe_name(
                         {
                             "title": "New meal",
                             "extendedIngredients": [{"original": "rice"}],
-                            "analyzedInstructions": [
-                                {"steps": [{"step": "Cook."}]}
-                            ],
+                            "analyzedInstructions": [{"steps": [{"step": "Cook."}]}],
                         },
                     ]
                 }

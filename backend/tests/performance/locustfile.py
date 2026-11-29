@@ -47,6 +47,14 @@ class MealMuseUser(HttpUser):
     def generate_recipe(self) -> None:
         self.client.post("/api/v1/recipes/generate", json={}, name="POST /generate")
 
+    @task(2)
+    def nearby_stores(self) -> None:
+        self.client.get(
+            "/api/v1/stores/nearby",
+            params={"lat": -12.1219, "lng": -77.0297},
+            name="GET /api/v1/stores/nearby",
+        )
+
     @task(1)
     def list_favorites(self) -> None:
         self.client.get(

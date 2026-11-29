@@ -11,6 +11,7 @@ from app.routers.auth import router as auth_router
 from app.routers.pantry import router as pantry_router
 from app.routers.recipes import router as recipes_router
 from app.routers.users import router as users_router
+from app.routers.geo import router as geo_router
 
 
 @asynccontextmanager
@@ -32,6 +33,7 @@ app.include_router(auth_router)
 app.include_router(pantry_router)
 app.include_router(users_router)
 app.include_router(recipes_router)
+app.include_router(geo_router)
 
 
 @app.get("/health", tags=["health"])

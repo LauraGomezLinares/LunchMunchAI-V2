@@ -1,6 +1,7 @@
 """Pruebas de calculo de ingredientes faltantes."""
 
 from collections.abc import Generator
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -192,7 +193,9 @@ def test_generate_recalculates_missing_ingredients_for_each_request(
     """Escenario: generate recalculates missing ingredients for each request [HU-10 CA-05]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
-        session.add(PantryItem(ingrediente="arroz", cantidad=1, unidad="kg", usuario_id=user.id))
+        session.add(
+            PantryItem(ingrediente="arroz", cantidad=1, unidad="kg", usuario_id=user.id)
+        )
         session.commit()
 
     first = client.post("/api/v1/recipes/generate")
@@ -203,7 +206,9 @@ def test_generate_recalculates_missing_ingredients_for_each_request(
 
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
-        session.add(PantryItem(ingrediente="leche", cantidad=1, unidad="l", usuario_id=user.id))
+        session.add(
+            PantryItem(ingrediente="leche", cantidad=1, unidad="l", usuario_id=user.id)
+        )
         session.commit()
 
     second = client.post("/api/v1/recipes/generate")
@@ -240,3 +245,20 @@ def test_expiring_pantry_to_favorite_end_to_end(client: TestClient) -> None:
     deleted = client.delete(f"/api/v1/recipes/favorites/{saved.json()['id']}")
     assert deleted.status_code == 204
     assert client.get("/api/v1/recipes/favorites").json() == []
+
+
+def test_large_shopping_calculation_stays_below_regression_limit() -> None:
+    """compara 30 ingredientes con 200 filas sin agrupar por costo cuadratico."""
+
+    recipe = [f"{(index % 5 + 1) * 100} g arroz" for index in range(30)]
+    pantry = [
+        _pantry_item("arroz" if index % 2 == 0 else "despensa", 100 + index, "g")
+        for index in range(200)
+    ]
+    durations: list[float] = []
+    for _ in range(8):
+        started = time.perf_counter()
+        calcular_faltantes(recipe, pantry)
+        durations.append((time.perf_counter() - started) * 1000)
+    p95 = sorted(durations)[max(0, round(len(durations) * 0.95) - 1)]
+    assert p95 <= 1000

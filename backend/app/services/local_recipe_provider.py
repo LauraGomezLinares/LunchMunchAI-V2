@@ -192,9 +192,9 @@ class LocalRecipeProvider(AIProvider):
     """Recupera una receta sin llamadas a la red ni un modelo generativo alojado.
     La solicitud incluye la despensa del usuario, sus alergias y, opcionalmente, un título excluido.
 
-    Las recetas candidatas deben superar las comprobaciones de alergias y, si existen ingredientes en la despensa, coincidir 
-    conal menos un ingrediente clasificado. La clasificación se basa en el número de coincidencias con la despensa; en 
-    caso de empate, se mantiene el orden del corpus. Se trata de una recuperación de catálogo, no de una síntesis de recetas 
+    Las recetas candidatas deben superar las comprobaciones de alergias y, si existen ingredientes en la despensa, coincidir
+    conal menos un ingrediente clasificado. La clasificación se basa en el número de coincidencias con la despensa; en
+    caso de empate, se mantiene el orden del corpus. Se trata de una recuperación de catálogo, no de una síntesis de recetas
     de formato libre,por lo que la cobertura del corpus limita las sugerencias.
     """
 
@@ -213,9 +213,7 @@ class LocalRecipeProvider(AIProvider):
             recipe = local_recipe.recipe
             if normalize_ingredient(recipe.nombre) in excluded:
                 continue
-            allergy_labels = {
-                normalize_ingredient(allergy) for allergy in allergies
-            }
+            allergy_labels = {normalize_ingredient(allergy) for allergy in allergies}
             classified_allergens = {
                 normalize_ingredient(allergen)
                 for ingredient in recipe.ingredientes
@@ -250,7 +248,9 @@ class LocalRecipeProvider(AIProvider):
             raise NoLocalRecipeError(
                 "No hay una receta local compatible con la despensa y las restricciones."
             )
-        candidates.sort(key=lambda candidate: (candidate[0], candidate[1]), reverse=True)
+        candidates.sort(
+            key=lambda candidate: (candidate[0], candidate[1]), reverse=True
+        )
         return candidates[0][2].recipe.model_copy(deep=True)
 
 

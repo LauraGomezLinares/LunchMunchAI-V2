@@ -30,3 +30,12 @@ class User(SQLModel, table=True):
     updated_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc), nullable=False
     )
+    district_id: UUID | None = Field(
+        default=None,
+        foreign_key="district.id",
+        nullable=True,
+        index=True,
+    )
+    direccion_referencia: str | None = Field(
+        default=None, max_length=255, sa_column=Column(String(255), nullable=True)
+    )
