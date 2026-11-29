@@ -13,4 +13,4 @@ tests/test_shopping_list.py: 215 warnings
     return self.default_factory()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-80 passed, 61 deselected, 432 warnings in 2.82s
+80 passed, 61 deselected, 432 warnings in 4.30s

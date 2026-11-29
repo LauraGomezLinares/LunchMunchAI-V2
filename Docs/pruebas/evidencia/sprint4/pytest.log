@@ -20,4 +20,4 @@ tests/test_auth.py::test_me_with_token
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: D:\DesarrolloMovil\LunchMunchAI-V2\Docs\pruebas\evidencia\sprint4\junit.xml -
-141 passed, 508 warnings in 7.01s
+141 passed, 508 warnings in 20.95s

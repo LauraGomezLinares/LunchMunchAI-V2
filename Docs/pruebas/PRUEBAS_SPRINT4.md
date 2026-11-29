@@ -49,9 +49,9 @@ El inventario exacto de IDs pytest y sus parametrizaciones está en [unit_matrix
 
 | Validación | Resultado |
 |---|---|
-| `pytest -q` | **141 passed**, 0 fallidas, 508 warnings, 7,01 s |
-| `pytest -q -m unit` | **80 passed**, 61 no seleccionadas, 2,82 s |
-| `pytest -q -m integration` | **61 passed**, 80 no seleccionadas, 4,50 s |
+| `pytest -q` | **141 passed**, 0 fallidas, 508 warnings, 20,95 s |
+| `pytest -q -m unit` | **80 passed**, 61 no seleccionadas, 432 warnings, 4,30 s |
+| `pytest -q -m integration` | **61 passed**, 80 no seleccionadas, 87 warnings, 12,15 s |
 | `ruff check app tests scripts` | Aprobada |
 | `black --check .` | Aprobada; 61 archivos sin cambios |
 
@@ -77,13 +77,13 @@ Se ejecutaron 10 iteraciones de calentamiento y 100 mediciones por operación co
 
 | Operación e input | Media | p50 | p95 | Máximo |
 |---|---:|---:|---:|---:|
-| Clasificar/ordenar 1.000 ingredientes | 0,9212 | 0,8076 | 1,4609 | 2,7029 |
-| `GET pantry`, 200 filas | 18,2334 | 15,4238 | 28,2724 | 97,2859 |
-| `GET expiring-summary`, 200 filas | 11,6786 | 11,0842 | 14,0189 | 52,8794 |
-| Calcular faltantes, 30 contra 200 filas | 1,1125 | 1,1462 | 1,4494 | 2,8698 |
-| Generar receta local | 41,2843 | 36,5811 | 74,4976 | 115,9395 |
-| `GET favorites`, 200 elementos | 40,1563 | 33,0547 | 77,6231 | 90,3801 |
-| `GET favorites`, 500 elementos | 44,0723 | 34,4825 | 82,2968 | 102,2130 |
+| Clasificar/ordenar 1.000 ingredientes | 0,9997 | 0,8107 | 2,1495 | 3,0726 |
+| `GET pantry`, 200 filas | 18,6455 | 16,0125 | 26,5879 | 81,2290 |
+| `GET expiring-summary`, 200 filas | 13,9500 | 13,1547 | 16,8550 | 56,7924 |
+| Calcular faltantes, 30 contra 200 filas | 1,2329 | 1,0137 | 2,5548 | 4,4443 |
+| Generar receta local | 48,2531 | 41,8891 | 86,5843 | 147,4991 |
+| `GET favorites`, 200 elementos | 45,7771 | 36,5795 | 88,6494 | 105,0584 |
+| `GET favorites`, 500 elementos | 53,1953 | 40,0864 | 98,5549 | 200,6482 |
 
 Los valores detallados están en [rendimiento.csv](./evidencia/sprint4/rendimiento.csv). No se fijó un umbral de aceptación de benchmark para esta corrida; por tanto, se reportan mediciones sin inferir un cumplimiento no especificado.
 
@@ -93,8 +93,8 @@ Se ejecutó `run_stress.py` con rampa de 5 usuarios/segundo y 30 segundos sosten
 
 | Usuarios | Solicitudes completadas | Fallidas | Fallos / total | RPS agregado | p50 | p95 | Máximo | Resultado |
 |---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 50 | 6.564 | 0 | 0 % | 171,96 | 30 ms | 200 ms | 1.484 ms | Sin fallos |
-| 100 | 9.150 | 0 | 0 % | 189,52 | 180 ms | 600 ms | 1.953 ms | Sin fallos |
-| 200 | 7.409 | 0 | 0 % | 187,33 | 280 ms | 950 ms | 2.288 ms | Sin fallos |
+| 50 | 6.715 | 0 | 0 % | 171,22 | 37 ms | 210 ms | 921 ms | Sin fallos |
+| 100 | 7.752 | 0 | 0 % | 160,63 | 230 ms | 890 ms | 2.845 ms | Sin fallos |
+| 200 | 7.042 | 0 | 0 % | 164,47 | 390 ms | 1.100 ms | 1.746 ms | Sin fallos |
 
-No se registraron solicitudes fallidas ni excepciones en los CSV de las tres etapas; el runner terminó con código 0 y no encontró errores `ERROR:` en Uvicorn. Es una prueba local reproducible, no una certificación de capacidad de producción. Se conservaron CSV de estadísticas, historial, fallos y excepciones en `evidencia/sprint4/`; los comandos están en [commands.txt](./evidencia/sprint4/commands.txt).
+No se registraron solicitudes fallidas ni excepciones en los CSV de las tres etapas; el runner terminó con código 0 y no encontró errores `ERROR:` en Uvicorn. En Windows, la ejecución final usó `PYTHONUTF8=1`; un intento previo llegó a completar Locust pero falló al leer `uvicorn.log` por una incompatibilidad de codificación UTF-8. Se repitió la prueba completa y solo se reportan las métricas de la repetición exitosa. Es una prueba local reproducible, no una certificación de capacidad de producción. Se conservaron CSV de estadísticas, historial, fallos y excepciones en `evidencia/sprint4/`; los comandos están en [commands.txt](./evidencia/sprint4/commands.txt).
