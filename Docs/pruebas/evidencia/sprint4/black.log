@@ -1,8 +1,0 @@
-python.exe : All done! \u2728 \U0001f370 \u2728
-En línea: 2 Carácter: 931
-+ ... ut "RUFF_EXIT_CODE=$rc"; $b=& $python -m black --check . 2>&1; $bc=$L ...
-+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (All done! \u2728 \U0001f370 \u2728:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
-
-61 files would be left unchanged.
