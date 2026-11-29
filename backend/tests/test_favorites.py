@@ -15,6 +15,7 @@ from app.main import app
 from app.models.favorite_recipe import FavoriteRecipe
 from app.models.user import User
 from app.routers import recipes as recipes_router
+from app.schemas.favorites import FavoriteCreate
 
 test_engine = create_engine(
     "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
@@ -71,6 +72,7 @@ def _recipe(name: str) -> dict[str, object]:
 
 
 def test_create_favorite_returns_created_recipe(client: TestClient) -> None:
+    """Escenario: create favorite returns created recipe [HU-12 CA-02]."""
     response = client.post("/api/v1/recipes/favorites", json=_recipe("Bowl"))
 
     assert response.status_code == 201
@@ -85,6 +87,7 @@ def test_create_favorite_returns_created_recipe(client: TestClient) -> None:
 def test_saving_same_recipe_twice_returns_existing_favorite(
     client: TestClient,
 ) -> None:
+    """Escenario: saving same recipe twice returns existing favorite [HU-12 CA-02]."""
     first = client.post("/api/v1/recipes/favorites", json=_recipe("Bowl"))
     second = client.post("/api/v1/recipes/favorites", json=_recipe("Bowl"))
 
@@ -95,7 +98,31 @@ def test_saving_same_recipe_twice_returns_existing_favorite(
         assert len(session.exec(select(FavoriteRecipe)).all()) == 1
 
 
+def test_different_users_can_save_the_same_recipe_name(client: TestClient) -> None:
+    """Escenario: different users can save the same recipe name [HU-12 CA-02]."""
+    global _authenticated_user_id
+    first = client.post("/api/v1/recipes/favorites", json=_recipe("Shared name"))
+    user_a_id = _authenticated_user_id
+    _authenticated_user_id = app.state.favorite_test_users["b"]
+    try:
+        second = client.post("/api/v1/recipes/favorites", json=_recipe("Shared name"))
+    finally:
+        _authenticated_user_id = user_a_id
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    assert first.json()["id"] != second.json()["id"]
+
+
+def test_favorite_name_rejects_empty_and_whitespace_values() -> None:
+    """Escenario: favorite name rejects empty and whitespace values [HU-12 CA-02]."""
+    for name in ("", "   "):
+        with pytest.raises(ValueError):
+            FavoriteCreate.model_validate(_recipe(name))
+
+
 def test_favorites_list_is_newest_first(client: TestClient) -> None:
+    """Escenario: favorites list is newest first [HU-12 CA-03]."""
     first = client.post("/api/v1/recipes/favorites", json=_recipe("First")).json()
     second = client.post("/api/v1/recipes/favorites", json=_recipe("Second")).json()
     with Session(test_engine) as session:
@@ -115,6 +142,7 @@ def test_favorites_list_is_newest_first(client: TestClient) -> None:
 def test_favorites_persist_for_a_new_client_with_the_same_user(
     client: TestClient,
 ) -> None:
+    """Escenario: favorites persist for a new client with the same user [HU-12 CA-03]."""
     created = client.post("/api/v1/recipes/favorites", json=_recipe("Persisted"))
     new_client = TestClient(app)
 
@@ -127,6 +155,7 @@ def test_favorites_persist_for_a_new_client_with_the_same_user(
 def test_get_favorite_does_not_call_recipe_provider(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Escenario: get favorite does not call recipe provider [HU-12 CA-04]."""
     created = client.post("/api/v1/recipes/favorites", json=_recipe("Stored")).json()
 
     def fail_if_provider_is_used():
@@ -140,6 +169,7 @@ def test_get_favorite_does_not_call_recipe_provider(
 
 
 def test_delete_favorite_removes_it_from_the_list(client: TestClient) -> None:
+    """Escenario: delete favorite removes it from the list [HU-12 CA-05]."""
     created = client.post("/api/v1/recipes/favorites", json=_recipe("Delete me")).json()
 
     response = client.delete(f"/api/v1/recipes/favorites/{created['id']}")
@@ -151,6 +181,7 @@ def test_delete_favorite_removes_it_from_the_list(client: TestClient) -> None:
 def test_user_cannot_view_or_delete_another_users_favorite(
     client: TestClient,
 ) -> None:
+    """Escenario: user cannot view or delete another users favorite [HU-12 CA-05]."""
     global _authenticated_user_id
     created = client.post("/api/v1/recipes/favorites", json=_recipe("Private")).json()
     user_a_id = _authenticated_user_id
@@ -169,6 +200,7 @@ def test_user_cannot_view_or_delete_another_users_favorite(
 
 
 def test_favorites_require_authentication(client: TestClient) -> None:
+    """Escenario: favorites require authentication [REGRESSION]."""
     app.dependency_overrides.pop(get_current_user)
 
     assert client.get("/api/v1/recipes/favorites").status_code == 401

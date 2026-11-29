@@ -50,6 +50,7 @@ def client() -> Generator[TestClient, None, None]:
 def test_get_profile_includes_allergies_and_nutrition_objectives(
     client: TestClient,
 ) -> None:
+    """Escenario: get profile includes allergies and nutrition objectives [REGRESSION]."""
     response = client.get("/api/v1/users/profile")
 
     assert response.status_code == 200
@@ -58,6 +59,7 @@ def test_get_profile_includes_allergies_and_nutrition_objectives(
 
 
 def test_put_profile_updates_only_allergies(client: TestClient) -> None:
+    """Escenario: put profile updates only allergies [REGRESSION]."""
     allergies = [
         "Gluten",
         "Lácteos",
@@ -81,6 +83,7 @@ def test_put_profile_updates_only_allergies(client: TestClient) -> None:
 
 
 def test_put_profile_rejects_allergies_outside_catalog(client: TestClient) -> None:
+    """Escenario: put profile rejects allergies outside catalog [REGRESSION]."""
     response = client.put(
         "/api/v1/users/profile", json={"alergias": ["Polen", "Gluten"]}
     )
@@ -89,6 +92,7 @@ def test_put_profile_rejects_allergies_outside_catalog(client: TestClient) -> No
 
 
 def test_put_profile_requires_only_allergies(client: TestClient) -> None:
+    """Escenario: put profile requires only allergies [REGRESSION]."""
     response = client.put("/api/v1/users/profile", json={"alergias": []})
 
     assert response.status_code == 200

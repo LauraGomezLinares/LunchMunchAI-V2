@@ -60,6 +60,7 @@ def client() -> Generator[TestClient, None, None]:
 
 
 def test_empty_pantry_marks_every_recipe_ingredient_as_missing() -> None:
+    """Escenario: empty pantry marks every recipe ingredient as missing [HU-10 CA-02]."""
     missing = calcular_faltantes(RECIPE_INGREDIENTS, [])
 
     assert [item.nombre for item in missing] == [
@@ -73,6 +74,7 @@ def test_empty_pantry_marks_every_recipe_ingredient_as_missing() -> None:
 
 
 def test_complete_pantry_has_no_missing_ingredients() -> None:
+    """Escenario: complete pantry has no missing ingredients [HU-10 CA-02]."""
     pantry = [
         _pantry_item("Arroz", 0.5, "kg"),
         _pantry_item("cebolla", 1, "unidad"),
@@ -84,6 +86,7 @@ def test_complete_pantry_has_no_missing_ingredients() -> None:
 
 
 def test_partial_pantry_returns_missing_chicken_and_garlic_quantities() -> None:
+    """Escenario: partial pantry returns missing chicken and garlic quantities [HU-10 CA-02]."""
     pantry = [
         _pantry_item("Arroz", 0.5, "kg"),
         _pantry_item("cebolla", 1, "unidad"),
@@ -98,6 +101,7 @@ def test_partial_pantry_returns_missing_chicken_and_garlic_quantities() -> None:
 
 
 def test_partial_quantity_returns_only_the_difference() -> None:
+    """Escenario: partial quantity returns only the difference [HU-10 CA-02]."""
     missing = calcular_faltantes(
         ["500 g arroz"],
         [_pantry_item("arroz", 200, "g")],
@@ -107,7 +111,33 @@ def test_partial_quantity_returns_only_the_difference() -> None:
     assert missing[0].nota is None
 
 
+def test_parser_accepts_amount_without_unit_and_name_without_amount() -> None:
+    """Escenario: parser accepts amount without unit and name without amount [HU-10 CA-02]."""
+    missing = calcular_faltantes(["500 arroz", "cebolla"], [])
+
+    assert [(item.nombre, item.cantidad, item.unidad) for item in missing] == [
+        ("arroz", 500, None),
+        ("cebolla", None, None),
+    ]
+
+
+def test_volume_units_convert_and_multiple_pantry_rows_are_summed() -> None:
+    """Escenario: volume units convert and multiple pantry rows are summed [HU-10 CA-02]."""
+    missing = calcular_faltantes(
+        ["1 l leche"],
+        [
+            _pantry_item("leche", 300, "ml"),
+            _pantry_item("milk", 0.2, "l"),
+        ],
+    )
+
+    assert [(item.cantidad, item.unidad, item.nota) for item in missing] == [
+        (0.5, "l", None)
+    ]
+
+
 def test_synonyms_tildes_and_case_are_normalized() -> None:
+    """Escenario: synonyms tildes and case are normalized [HU-10 CA-01]."""
     missing = calcular_faltantes(
         ["300 g CHICKEN", "2 unidades GARLIC", "1 unidad lemon"],
         [
@@ -133,6 +163,7 @@ def test_mass_units_convert_between_grams_and_kilograms(
     pantry_amount: float,
     pantry_unit: str,
 ) -> None:
+    """Escenario: mass units convert between grams and kilograms [HU-10 CA-02]."""
     missing = calcular_faltantes(
         [f"{recipe_amount} {recipe_unit} arroz"],
         [_pantry_item("arroz", pantry_amount, pantry_unit)],
@@ -145,6 +176,7 @@ def test_mass_units_convert_between_grams_and_kilograms(
 
 
 def test_incomparable_units_include_verification_note() -> None:
+    """Escenario: incomparable units include verification note [HU-10 CA-03]."""
     missing = calcular_faltantes(
         ["500 g arroz"],
         [_pantry_item("arroz", 2, "unidad")],
@@ -157,6 +189,7 @@ def test_incomparable_units_include_verification_note() -> None:
 def test_generate_recalculates_missing_ingredients_for_each_request(
     client: TestClient,
 ) -> None:
+    """Escenario: generate recalculates missing ingredients for each request [HU-10 CA-05]."""
     with Session(test_engine) as session:
         user = session.exec(select(User)).one()
         session.add(PantryItem(ingrediente="arroz", cantidad=1, unidad="kg", usuario_id=user.id))
@@ -178,3 +211,32 @@ def test_generate_recalculates_missing_ingredients_for_each_request(
     assert "leche" not in [
         item["nombre"] for item in second.json()["ingredientes_faltantes"]
     ]
+
+
+def test_expiring_pantry_to_favorite_end_to_end(client: TestClient) -> None:
+    """Un ingrediente por vencer recorre resumen, receta y ciclo favorito [HU-05 CA-04, HU-12 CA-02, HU-12 CA-03]."""
+    from datetime import date, timedelta
+
+    expiring = client.post(
+        "/api/v1/pantry/",
+        json={
+            "ingrediente": "arroz",
+            "cantidad": 1,
+            "unidad": "kg",
+            "fecha_caducidad": (date.today() + timedelta(days=1)).isoformat(),
+        },
+    )
+    assert expiring.status_code == 201
+    assert client.get("/api/v1/pantry/expiring-summary").json()["por_vencer"] == 1
+
+    recipe = client.post("/api/v1/recipes/generate")
+    assert recipe.status_code == 200
+    saved = client.post("/api/v1/recipes/favorites", json=recipe.json())
+    assert saved.status_code == 201
+    assert [item["id"] for item in client.get("/api/v1/recipes/favorites").json()] == [
+        saved.json()["id"]
+    ]
+
+    deleted = client.delete(f"/api/v1/recipes/favorites/{saved.json()['id']}")
+    assert deleted.status_code == 204
+    assert client.get("/api/v1/recipes/favorites").json() == []
