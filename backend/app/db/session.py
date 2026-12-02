@@ -2,7 +2,7 @@
 
 from collections.abc import Generator
 
-from sqlmodel import Session, SQLModel, create_engine
+from sqlmodel import Session, create_engine
 
 from app.core.config import settings
 
@@ -24,13 +24,6 @@ if not is_memory_sqlite:
         }
     )
 engine = create_engine(settings.database_url, **engine_kwargs)
-
-
-def init_db() -> None:
-    """Crea tablas para dev local cuando las migraciones aun no se aplican"""
-    from app.models.user import User  # noqa: F401
-
-    SQLModel.metadata.create_all(engine)
 
 
 def get_session() -> Generator[Session, None, None]:

@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import Optional
 from uuid import UUID, uuid4
 
+from sqlalchemy import Index
 from sqlmodel import Field, SQLModel
 
 
@@ -11,6 +12,13 @@ class PantryItem(SQLModel, table=True):
     """ingrediente en la despensa digital el usuario"""
 
     __tablename__ = "pantryitem"
+    __table_args__ = (
+        Index(
+            "ix_pantryitem_usuario_id_fecha_caducidad",
+            "usuario_id",
+            "fecha_caducidad",
+        ),
+    )
 
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     ingrediente: str = Field(max_length=120)
